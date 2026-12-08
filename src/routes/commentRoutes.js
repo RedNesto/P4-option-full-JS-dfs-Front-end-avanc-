@@ -6,6 +6,7 @@ import {
   updateComment,
   deleteComment,
 } from "../controllers/commentController.js";
+import { ensureCommentValidity } from "../middleware/projectAccess.js";
 
 // mergeParams : donne accès aux paramètres :id et :taskId des routeurs parents
 const router = Router({ mergeParams: true });
@@ -141,8 +142,8 @@ const router = Router({ mergeParams: true });
  */
 router.get("/", getComments);
 router.post("/", createComment);
-router.get("/:commentId", getComment);
-router.put("/:commentId", updateComment);
-router.delete("/:commentId", deleteComment);
+router.get("/:commentId", ensureCommentValidity, getComment);
+router.put("/:commentId", ensureCommentValidity, updateComment);
+router.delete("/:commentId", ensureCommentValidity, deleteComment);
 
 export default router;
