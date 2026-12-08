@@ -39,6 +39,36 @@ const router = Router({ mergeParams: true });
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/ProjectOrTaskNotFound' }
+ *   post:
+ *     summary: Crée un commentaire (membres uniquement)
+ *     tags: [Commentaires]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [content]
+ *             properties:
+ *               content: { type: string }
+ *     responses:
+ *       201:
+ *         description: Commentaire créé
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/Success'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         comment: { $ref: '#/components/schemas/Comment' }
+ *       400: { $ref: '#/components/responses/ValidationFailed' }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       403: { $ref: '#/components/responses/Forbidden' }
+ *       404: { $ref: '#/components/responses/ProjectOrTaskNotFound' }
  *
  * /projects/{id}/tasks/{taskId}/comments/{commentId}:
  *   parameters:

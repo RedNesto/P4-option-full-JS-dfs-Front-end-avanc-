@@ -1,6 +1,7 @@
-import { sendError, sendSuccess } from "../utils/response.js";
+import { sendError, sendSuccess, sendValidationError } from "../utils/response.js";
 import prisma from "../lib/prisma.js";
 import { publicUserSelect } from "../utils/selects.js";
+import { validateCommentData } from "../utils/validation.js";
 
 /*
  * Routes protégées par authenticateToken + requireProjectAccess :
@@ -45,9 +46,27 @@ export const getComment = async (req, res) => {
   sendSuccess(res, "Commentaire récupéré avec succès", { comment });
 };
 
-/** POST /projects/:id/tasks/:taskId/comments — TODO (étudiant) : 201 { comment } */
+/** POST /projects/:id/tasks/:taskId/comments */
 export const createComment = async (req, res) => {
-  notImplemented(res);
+  const { content } = req.body;
+  const errors = validateCommentData({ content });
+  if (errors.length > 0) {
+    sendValidationError(res, "Données du commentaire invalides", errors);
+    return;
+  }
+
+  const comment = await prisma.comment.create({
+    data: {
+      taskId: req.params.taskId,
+      authorId: req.user.id,
+      content,
+    },
+    include: {
+      author: { select: publicUserSelect },
+    }
+  });
+
+  sendSuccess(res, "Commentaire créé avec succès", { comment }, 201);
 };
 
 /** PUT /projects/:id/tasks/:taskId/comments/:commentId — TODO (étudiant) : 200 { comment } */
