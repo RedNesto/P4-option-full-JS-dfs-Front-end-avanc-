@@ -124,6 +124,20 @@ const router = Router({ mergeParams: true });
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/ProjectOrTaskOrCommentNotFound' }
+ *   delete:
+ *     summary: Supprime un commentaire (membres uniquement)
+ *     tags: [Commentaires]
+ *     responses:
+ *       200:
+ *         description: Commentaire supprimé
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/Success'
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       403: { $ref: '#/components/responses/Forbidden' }
+ *       404: { $ref: '#/components/responses/ProjectOrTaskOrCommentNotFound' }
  */
 router.get("/", getComments);
 router.post("/", createComment);

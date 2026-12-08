@@ -2,6 +2,7 @@ import { sendError, sendSuccess, sendValidationError } from "../utils/response.j
 import prisma from "../lib/prisma.js";
 import { publicUserSelect } from "../utils/selects.js";
 import { validateCommentData } from "../utils/validation.js";
+import { canDeleteComment } from "../utils/permissions.js";
 
 /*
  * Routes protégées par authenticateToken + requireProjectAccess :
@@ -16,10 +17,6 @@ import { validateCommentData } from "../utils/validation.js";
  *
  * Validation du contenu : voir validateCommentData dans utils/validation.js.
  */
-
-const notImplemented = (res) => {
-  sendError(res, "Fonctionnalité à implémenter", "NOT_IMPLEMENTED", 501);
-};
 
 /** GET /projects/:id/tasks/:taskId/comments */
 export const getComments = async (req, res) => {
@@ -103,7 +100,24 @@ export const updateComment = async (req, res) => {
   sendSuccess(res, "Commentaire mis à jour avec succès", { comment });
 };
 
-/** DELETE /projects/:id/tasks/:taskId/comments/:commentId — TODO (étudiant) : 200 */
+/** DELETE /projects/:id/tasks/:taskId/comments/:commentId */
 export const deleteComment = async (req, res) => {
-  notImplemented(res);
+  const comment = await prisma.comment.findUnique({
+    where: { taskId: req.params.taskId, id: req.params.commentId },
+    select: { authorId: true }
+  });
+  if (!comment) {
+    sendError(res, "Commentaire non trouvé", "COMMENT_NOT_FOUND", 404);
+    return;
+  }
+
+  if (!canDeleteComment(req.projectAccess) && comment.authorId !== req.user.id) {
+    sendError(res, "Seul l'auteur d'un commentaire ou un administrateur peut le supprimer", "FORBIDDEN", 403);
+    return;
+  }
+
+  await prisma.comment.delete({
+    where: { id: req.params.commentId },
+  });
+  sendSuccess(res, "Commentaire supprimé avec succès");
 };
