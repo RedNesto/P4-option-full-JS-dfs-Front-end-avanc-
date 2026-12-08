@@ -69,9 +69,38 @@ export const createComment = async (req, res) => {
   sendSuccess(res, "Commentaire créé avec succès", { comment }, 201);
 };
 
-/** PUT /projects/:id/tasks/:taskId/comments/:commentId — TODO (étudiant) : 200 { comment } */
+/** PUT /projects/:id/tasks/:taskId/comments/:commentId */
 export const updateComment = async (req, res) => {
-  notImplemented(res);
+  const { content } = req.body;
+  const errors = validateCommentData({ content });
+  if (errors.length > 0) {
+    sendValidationError(res, "Données du commentaire invalides", errors);
+    return;
+  }
+
+  const existingComment = await prisma.comment.findUnique({
+    where: { id: req.params.commentId },
+    select: { authorId: true },
+  });
+  if (!existingComment) {
+    sendError(res, "Commentaire non trouvé", "COMMENT_NOT_FOUND", 404);
+    return;
+  }
+
+  if (existingComment.authorId !== req.user.id) {
+    sendError(res, "Seul l'auteur d'un commentaire peut le modifier", "FORBIDDEN", 403);
+    return;
+  }
+
+  const comment = await prisma.comment.update({
+    where: { id: req.params.commentId },
+    data: { content },
+    include: {
+      author: { select: publicUserSelect },
+    }
+  });
+
+  sendSuccess(res, "Commentaire mis à jour avec succès", { comment });
 };
 
 /** DELETE /projects/:id/tasks/:taskId/comments/:commentId — TODO (étudiant) : 200 */
