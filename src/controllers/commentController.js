@@ -1,4 +1,6 @@
-import { sendError } from "../utils/response.js";
+import { sendError, sendSuccess } from "../utils/response.js";
+import prisma from "../lib/prisma.js";
+import { publicUserSelect } from "../utils/selects.js";
 
 /*
  * Routes protégées par authenticateToken + requireProjectAccess :
@@ -18,9 +20,17 @@ const notImplemented = (res) => {
   sendError(res, "Fonctionnalité à implémenter", "NOT_IMPLEMENTED", 501);
 };
 
-/** GET /projects/:id/tasks/:taskId/comments — TODO (étudiant) : 200 { comments } (ordre chronologique) */
+/** GET /projects/:id/tasks/:taskId/comments */
 export const getComments = async (req, res) => {
-  notImplemented(res);
+  const comments = await prisma.comment.findMany({
+    where: { taskId: req.params.taskId },
+    include: {
+      author: { select: publicUserSelect },
+    },
+    orderBy: { createdAt: "asc" },
+  });
+
+  sendSuccess(res, "Commentaires récupérés avec succès", { comments });
 };
 
 /** GET /projects/:id/tasks/:taskId/comments/:commentId — TODO (étudiant) : 200 { comment } */

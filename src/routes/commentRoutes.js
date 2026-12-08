@@ -11,6 +11,35 @@ import {
 const router = Router({ mergeParams: true });
 
 // TODO (étudiant) : documenter ces routes (annotations @openapi, voir les autres fichiers de routes)
+/**
+ * @openapi
+ * /projects/{id}/tasks/{taskId}/comments:
+ *   parameters:
+ *     - $ref: '#/components/parameters/ProjectId'
+ *     - $ref: '#/components/parameters/TaskId'
+ *   get:
+ *     summary: Liste des commentaires d'une tâche (membres uniquement)
+ *     tags: [Commentaires]
+ *     responses:
+ *       200:
+ *         description: Commentaires d'une tâche
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/Success'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         comments:
+ *                           type: array
+ *                           items: { $ref: '#/components/schemas/Comment' }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       403: { $ref: '#/components/responses/Forbidden' }
+ *       404: { $ref: '#/components/responses/ProjectOrTaskNotFound' }
+ */
 router.get("/", getComments);
 router.post("/", createComment);
 router.get("/:commentId", getComment);
