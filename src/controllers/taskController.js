@@ -1,7 +1,7 @@
 import prisma from "../lib/prisma.js";
 import { publicUserSelect } from "../utils/selects.js";
 import { getTaskAssignees, getTaskComments } from "../utils/taskRelations.js";
-import { sendSuccess, sendError } from "../utils/response.js";
+import { sendError, sendSuccess } from "../utils/response.js";
 
 /*
  * Toutes les routes de ce contrôleur passent par authenticateToken puis
@@ -49,7 +49,7 @@ export const getTask = async (req, res) => {
   });
 
   if (!task) {
-    sendSuccess(res, "Aucune tâche trouvée", { task: null });
+    sendError(res, "Tâche non trouvée", "TASK_NOT_FOUND", 404);
     return;
   }
 
