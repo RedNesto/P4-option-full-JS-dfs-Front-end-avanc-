@@ -65,6 +65,28 @@ const options = {
           message: "Projet non trouvé",
           error: "PROJECT_NOT_FOUND",
         }),
+        TaskNotFound: errorResponse("Tâche introuvable", {
+          message: "Tâche non trouvée",
+          error: "TASK_NOT_FOUND",
+        }),
+        ProjectOrTaskNotFound: {
+          description: "Projet ou tâche introuvable",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/Error" },
+              examples: {
+                ProjectNotFound: {
+                  summary: "Projet introuvable",
+                  value: { success: false, message: "Projet non trouvé", error: "PROJECT_NOT_FOUND" },
+                },
+                TaskNotFound: {
+                  summary: "Tâche introuvable",
+                  value: { success: false, message: "Tâche non trouvé", error: "TASK_NOT_FOUND" },
+                },
+              },
+            },
+          },
+        },
       },
       schemas: {
         User: {
