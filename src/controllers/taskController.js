@@ -1,4 +1,6 @@
-import { sendError } from "../utils/response.js";
+import prisma from "../lib/prisma.js";
+import { taskInclude } from "../utils/selects.js";
+import { sendError, sendSuccess } from "../utils/response.js";
 
 /*
  * Toutes les routes de ce contrôleur passent par authenticateToken puis
@@ -10,6 +12,33 @@ import { sendError } from "../utils/response.js";
 
 const notImplemented = (res) => {
   sendError(res, "Fonctionnalité à implémenter", "NOT_IMPLEMENTED", 501);
+};
+
+/** GET /projects/:id/tasks */
+export const getTasks = async (req, res) => {
+  const tasks = await prisma.task.findMany({
+    where: { projectId: req.params.id },
+    include: taskInclude,
+    // Les plus urgentes en premier
+    orderBy: [{ priority: "desc" }, { dueDate: "asc" }],
+  });
+
+  sendSuccess(res, "Tâches récupérées avec succès", { tasks });
+};
+
+/** GET /projects/:id/tasks/:taskId */
+export const getTask = async (req, res) => {
+  const task = await prisma.task.findUnique({
+    where: { projectId: req.params.id, id: req.params.taskId },
+    include: taskInclude,
+  });
+
+  if (!task) {
+    sendError(res, "Tâche non trouvée", "TASK_NOT_FOUND", 404);
+    return;
+  }
+
+  sendSuccess(res, "Tâche récupérée avec succès", { task });
 };
 
 /**

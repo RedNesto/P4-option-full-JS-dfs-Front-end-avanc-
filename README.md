@@ -113,8 +113,8 @@ Toutes les routes, sauf `/auth/register`, `/auth/login` et `/health`, nécessite
 | ✅ | GET | `/dashboard/assigned-tasks` | Tâches assignées (les plus urgentes d'abord) |
 | ✅ | GET | `/dashboard/projects-with-tasks` | Projets où l'on a des tâches assignées |
 | ✅ | GET | `/dashboard/stats` | Statistiques personnelles |
-| 🔍 | GET | `/projects/:id/tasks` | Tâches d'un projet — **PR `feature/tasks-read`** |
-| 🔍 | GET | `/projects/:id/tasks/:taskId` | Détail d'une tâche — **PR `feature/tasks-read`** |
+| ✅ | GET | `/projects/:id/tasks` | Tâches d'un projet |
+| ✅ | GET | `/projects/:id/tasks/:taskId` | Détail d'une tâche |
 | 🛠️ | POST | `/projects/:id/tasks` | Créer une tâche — **à implémenter** |
 | 🛠️ | PUT / DELETE | `/projects/:id/tasks/:taskId` | Modifier / supprimer une tâche — **à implémenter** |
 | 🛠️ | GET / POST | `/projects/:id/tasks/:taskId/comments` | Lister / ajouter des commentaires — **à implémenter** |
