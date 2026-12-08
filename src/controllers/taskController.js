@@ -1,7 +1,7 @@
 import prisma from "../lib/prisma.js";
 import { taskInclude } from "../utils/selects.js";
 import { sendError, sendSuccess, sendValidationError } from "../utils/response.js";
-import { validateCreateTaskData } from "../utils/validation.js";
+import { validateCreateTaskData, validateUpdateTaskData } from "../utils/validation.js";
 import { canManageTasks, getProjectAccess, hasProjectAccess } from "../utils/permissions.js";
 
 /*
@@ -91,15 +91,79 @@ export const createTask = async (req, res) => {
 
 /**
  * PUT /projects/:id/tasks/:taskId  (mise à jour partielle)
- *
- * TODO (étudiant) :
- * - valider le corps de la requête (voir validateUpdateTaskData) ;
- * - répondre 404 TASK_NOT_FOUND si la tâche n'appartient pas au projet :id ;
- * - si assigneeIds est fourni, il remplace la liste des assignations existantes ;
- * - répondre 200 avec { task }.
  */
 export const updateTask = async (req, res) => {
-  notImplemented(res);
+  if (!canManageTasks(req.projectAccess)) {
+    sendError(res, "Vous n'avez pas les permissions de modifier les tâches de ce projet", "FORBIDDEN", 403);
+    return;
+  }
+
+  const projectId = req.params.id;
+  const taskId = req.params.taskId;
+
+  const { title, description, status, priority, dueDate, assigneeIds } = req.body;
+  const errors = validateUpdateTaskData({ title, description, status, priority, dueDate, assigneeIds });
+  if (errors.length > 0) {
+    sendValidationError(res, "Données de mise à jour invalides", errors);
+    return;
+  }
+
+  const taskExists = await prisma.task.count({
+    where: { projectId, id: taskId },
+  });
+  if (!taskExists) {
+    sendError(res, "Tâche non trouvée", "TASK_NOT_FOUND", 404);
+    return;
+  }
+
+  const data = {};
+  if (title !== undefined) data.title = title.trim();
+  if (description !== undefined) data.description = description.trim();
+  if (status !== undefined) data.status = status;
+  if (priority !== undefined) data.priority = priority;
+  if (dueDate !== undefined) data.dueDate = dueDate;
+  if (assigneeIds !== undefined) {
+    // On cherche seulement à créer et retirer les membres assignés qui ont été modifiés afin de préserver
+    //  leur assignedAt, et d'autres valeurs qui pourraient être ajoutées dans le futur.
+    const currentAssigneeIds = (await prisma.taskAssignee.findMany({
+      where: { taskId },
+      select: { userId: true }
+    })).map(assignee => assignee.userId);
+
+    const assigneeIdsToAdd = [];
+
+    for (let assigneeId of assigneeIds) {
+      const access = await getProjectAccess(assigneeId, projectId);
+      if (!hasProjectAccess(access)) {
+        sendError(res, "Un utilisateur assigné n'est pas membre du projet", "INVALID_ASSIGNEES", 400);
+        return;
+      }
+
+      if (!currentAssigneeIds.includes(assigneeId)) {
+        assigneeIdsToAdd.push(assigneeId);
+      }
+    }
+
+    const assigneeIdsToRemove = [];
+    for (let currentAssigneeId of currentAssigneeIds) {
+      if (!assigneeIds.includes(currentAssigneeId)) {
+        assigneeIdsToRemove.push(currentAssigneeId);
+      }
+    }
+
+    data.assignees = {
+      deleteMany: { userId: { in: assigneeIdsToRemove } },
+      create: assigneeIdsToAdd.map(assigneeId => ({ userId: assigneeId })),
+    };
+  }
+
+  const task = await prisma.task.update({
+    where: { projectId, id: taskId },
+    data,
+    include: taskInclude,
+  });
+
+  sendSuccess(res, "Tâche mise à jour avec succès", { task }, 200);
 };
 
 /**
