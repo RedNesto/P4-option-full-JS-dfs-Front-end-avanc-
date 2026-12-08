@@ -110,6 +110,18 @@ router.post("/", createTask);
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/ProjectOrTaskNotFound' }
+ *   delete:
+ *     summary: Supprime une tâche (membres uniquement)
+ *     tags: [Tâches]
+ *     responses:
+ *       200:
+ *         description: Tâche supprimée
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Success' }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       403: { $ref: '#/components/responses/Forbidden' }
+ *       404: { $ref: '#/components/responses/ProjectOrTaskNotFound' }
  */
 router.get("/:taskId", getTask);
 router.put("/:taskId", updateTask);

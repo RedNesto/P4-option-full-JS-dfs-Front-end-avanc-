@@ -1,6 +1,6 @@
 import prisma from "../lib/prisma.js";
 import { taskInclude } from "../utils/selects.js";
-import { sendError, sendSuccess, sendValidationError } from "../utils/response.js";
+import { sendError, sendServerError, sendSuccess, sendValidationError } from "../utils/response.js";
 import { validateCreateTaskData, validateUpdateTaskData } from "../utils/validation.js";
 import { canManageTasks, getProjectAccess, hasProjectAccess } from "../utils/permissions.js";
 
@@ -11,10 +11,6 @@ import { canManageTasks, getProjectAccess, hasProjectAccess } from "../utils/per
  *
  * Règles métier à respecter : voir le README (section "Droits d'accès").
  */
-
-const notImplemented = (res) => {
-  sendError(res, "Fonctionnalité à implémenter", "NOT_IMPLEMENTED", 501);
-};
 
 /** GET /projects/:id/tasks */
 export const getTasks = async (req, res) => {
@@ -168,11 +164,31 @@ export const updateTask = async (req, res) => {
 
 /**
  * DELETE /projects/:id/tasks/:taskId
- *
- * TODO (étudiant) :
- * - répondre 404 TASK_NOT_FOUND si la tâche n'appartient pas au projet :id ;
- * - supprimer la tâche (assignations et commentaires sont supprimés en cascade).
  */
 export const deleteTask = async (req, res) => {
-  notImplemented(res);
+  if (!canManageTasks(req.projectAccess)) {
+    sendError(res, "Vous n'avez pas les permissions de modifier les tâches de ce projet", "FORBIDDEN", 403);
+    return;
+  }
+
+  const projectId = req.params.id;
+  const taskId = req.params.taskId;
+
+  const taskExists = await prisma.task.count({
+    where: { projectId, id: taskId },
+  });
+  if (!taskExists) {
+    sendError(res, "Tâche non trouvée", "TASK_NOT_FOUND", 404);
+    return;
+  }
+
+  const task = await prisma.task.delete({
+    where: { id: taskId },
+  });
+  if (!task) {
+    sendServerError(res);
+    return;
+  }
+
+  sendSuccess(res, "La tâche a été supprimée avec succès");
 };
