@@ -1,6 +1,5 @@
 import prisma from "../lib/prisma.js";
-import { publicUserSelect } from "../utils/selects.js";
-import { getTaskAssignees, getTaskComments } from "../utils/taskRelations.js";
+import { taskInclude } from "../utils/selects.js";
 import { sendError, sendSuccess } from "../utils/response.js";
 
 /*
@@ -19,33 +18,19 @@ const notImplemented = (res) => {
 export const getTasks = async (req, res) => {
   const tasks = await prisma.task.findMany({
     where: { projectId: req.params.id },
-    include: {
-      creator: { select: publicUserSelect },
-      project: { select: { id: true, name: true } },
-    },
+    include: taskInclude,
     // Les plus urgentes en premier
     orderBy: [{ priority: "desc" }, { dueDate: "asc" }],
   });
 
-  // On complète chaque tâche avec ses assignations et ses commentaires
-  const tasksWithRelations = [];
-  for (const task of tasks) {
-    const assignees = await getTaskAssignees(task.id);
-    const comments = await getTaskComments(task.id);
-    tasksWithRelations.push({ ...task, assignees, comments });
-  }
-
-  sendSuccess(res, "Tâches récupérées avec succès", { tasks: tasksWithRelations });
+  sendSuccess(res, "Tâches récupérées avec succès", { tasks });
 };
 
 /** GET /projects/:id/tasks/:taskId */
 export const getTask = async (req, res) => {
   const task = await prisma.task.findUnique({
     where: { id: req.params.taskId },
-    include: {
-      creator: { select: publicUserSelect },
-      project: { select: { id: true, name: true } },
-    },
+    include: taskInclude,
   });
 
   if (!task) {
@@ -53,10 +38,7 @@ export const getTask = async (req, res) => {
     return;
   }
 
-  const assignees = await getTaskAssignees(task.id);
-  const comments = await getTaskComments(task.id);
-
-  sendSuccess(res, "Tâche récupérée avec succès", { task: { ...task, assignees, comments } });
+  sendSuccess(res, "Tâche récupérée avec succès", { task });
 };
 
 /**
