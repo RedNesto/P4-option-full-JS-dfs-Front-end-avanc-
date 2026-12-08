@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { getTasks, getTask, createTask, updateTask, deleteTask } from "../controllers/taskController.js";
 import commentRoutes from "./commentRoutes.js";
+import { ensureTaskValidity } from "../middleware/projectAccess.js";
 
 // mergeParams : donne accès au paramètre :id défini dans projectRoutes
 const router = Router({ mergeParams: true });
@@ -123,10 +124,10 @@ router.post("/", createTask);
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/ProjectOrTaskNotFound' }
  */
-router.get("/:taskId", getTask);
-router.put("/:taskId", updateTask);
-router.delete("/:taskId", deleteTask);
+router.get("/:taskId", ensureTaskValidity, getTask);
+router.put("/:taskId", ensureTaskValidity, updateTask);
+router.delete("/:taskId", ensureTaskValidity, deleteTask);
 
-router.use("/:taskId/comments", commentRoutes);
+router.use("/:taskId/comments", ensureTaskValidity, commentRoutes);
 
 export default router;

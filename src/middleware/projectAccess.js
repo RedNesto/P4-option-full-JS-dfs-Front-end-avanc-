@@ -1,5 +1,23 @@
 import { getProjectAccess, hasProjectAccess } from "../utils/permissions.js";
 import { sendError } from "../utils/response.js";
+import prisma from "../lib/prisma.js";
+
+/**
+ * Vérifie que la tâche est bien liée au projet de req.params.
+ */
+export const ensureTaskValidity = async (req, res, next) => {
+  const task = await prisma.task.findUnique({
+    where: { id: req.params.taskId },
+    select: { projectId: true },
+  });
+
+  if (!task || task.projectId !== req.params.id) {
+    sendError(res, "Tâche non trouvée", "TASK_NOT_FOUND", 404);
+    return;
+  }
+
+  next();
+}
 
 /**
  * Vérifie que le projet :id existe et que l'utilisateur connecté en est membre.
