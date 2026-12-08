@@ -41,3 +41,5 @@ export const canModifyProject = (access) => isProjectAdmin(access);
 export const canDeleteProject = (access) => access.isOwner;
 
 export const canManageTasks = (access) => hasProjectAccess(access);
+
+export const canDeleteComment = (access) => isProjectAdmin(access);

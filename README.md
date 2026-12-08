@@ -117,8 +117,8 @@ Toutes les routes, sauf `/auth/register`, `/auth/login` et `/health`, nécessite
 | ✅ | GET | `/projects/:id/tasks/:taskId` | Détail d'une tâche |
 | 🛠️ | POST | `/projects/:id/tasks` | Créer une tâche — **à implémenter** |
 | 🛠️ | PUT / DELETE | `/projects/:id/tasks/:taskId` | Modifier / supprimer une tâche — **à implémenter** |
-| 🛠️ | GET / POST | `/projects/:id/tasks/:taskId/comments` | Lister / ajouter des commentaires — **à implémenter** |
-| 🛠️ | GET / PUT / DELETE | `/projects/:id/tasks/:taskId/comments/:commentId` | Détail / modification / suppression d'un commentaire — **à implémenter** |
+| ✅ | GET / POST | `/projects/:id/tasks/:taskId/comments` | Lister / ajouter des commentaires |
+| ✅ | GET / PUT / DELETE | `/projects/:id/tasks/:taskId/comments/:commentId` | Détail / modification / suppression d'un commentaire |
 
 Les routes 🛠️ existent déjà mais répondent `501 NOT_IMPLEMENTED`.
 
