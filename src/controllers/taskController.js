@@ -29,7 +29,7 @@ export const getTasks = async (req, res) => {
 /** GET /projects/:id/tasks/:taskId */
 export const getTask = async (req, res) => {
   const task = await prisma.task.findUnique({
-    where: { id: req.params.taskId },
+    where: { projectId: req.params.id, id: req.params.taskId },
     include: taskInclude,
   });
 
