@@ -69,6 +69,10 @@ const options = {
           message: "Tâche non trouvée",
           error: "TASK_NOT_FOUND",
         }),
+        CommentNotFound: errorResponse("Commentaire introuvable", {
+          message: "Commentaire non trouvé",
+          error: "COMMENT_NOT_FOUND",
+        }),
         ProjectOrTaskNotFound: {
           description: "Projet ou tâche introuvable",
           content: {
@@ -82,6 +86,28 @@ const options = {
                 TaskNotFound: {
                   summary: "Tâche introuvable",
                   value: { success: false, message: "Tâche non trouvé", error: "TASK_NOT_FOUND" },
+                },
+              },
+            },
+          },
+        },
+        ProjectOrTaskOrCommentNotFound: {
+          description: "Projet, tâche ou commentaire introuvable",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/Error" },
+              examples: {
+                ProjectNotFound: {
+                  summary: "Projet introuvable",
+                  value: { success: false, message: "Projet non trouvé", error: "PROJECT_NOT_FOUND" },
+                },
+                TaskNotFound: {
+                  summary: "Tâche introuvable",
+                  value: { success: false, message: "Tâche non trouvé", error: "TASK_NOT_FOUND" },
+                },
+                CommentNotFound: {
+                  summary: "Commentaire introuvable",
+                  value: { success: false, message: "Commentaire non trouvé", error: "COMMENT_NOT_FOUND" },
                 },
               },
             },

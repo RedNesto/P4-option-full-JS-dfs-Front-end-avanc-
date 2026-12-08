@@ -33,9 +33,16 @@ export const getComments = async (req, res) => {
   sendSuccess(res, "Commentaires récupérés avec succès", { comments });
 };
 
-/** GET /projects/:id/tasks/:taskId/comments/:commentId — TODO (étudiant) : 200 { comment } */
+/** GET /projects/:id/tasks/:taskId/comments/:commentId */
 export const getComment = async (req, res) => {
-  notImplemented(res);
+  const comment = await prisma.comment.findUnique({
+    where: { id: req.params.commentId },
+    include: {
+      author: { select: publicUserSelect },
+    },
+  });
+
+  sendSuccess(res, "Commentaire récupéré avec succès", { comment });
 };
 
 /** POST /projects/:id/tasks/:taskId/comments — TODO (étudiant) : 201 { comment } */
