@@ -36,6 +36,20 @@ const router = Router({ mergeParams: true });
  *   post:
  *     summary: Crée une nouvelle tâche (membres uniquement)
  *     tags: [Tâches]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [title, status, priority]
+ *             properties:
+ *               title: { type: string, example: "Développer l'API REST" }
+ *               description: { type: string }
+ *               status: { type: string, enum: ["TODO", "IN_PROGRESS", "DONE", "CANCELLED"] }
+ *               priority: { type: string, enum: ["LOW", "MEDIUM", "HIGH", "URGENT"] }
+ *               dueDate: { type: string, format: "date-time" }
+ *               assigneeIds: { type: array, items: { type: string } }
  *     responses:
  *       201:
  *         description: Tâche avec ses membres assignés et ses commentaires
@@ -52,10 +66,10 @@ const router = Router({ mergeParams: true });
  *                         task:
  *                           type: object
  *                           $ref: '#/components/schemas/Task'
- *       400: { $ref: '#/components/responses/InvalidAssignees' }
+ *       400: { $ref: '#/components/responses/InvalidAssigneesOrValidationFailed' }
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       403: { $ref: '#/components/responses/Forbidden' }
- *       404: { $ref: '#/components/responses/ProjectOrTaskNotFound' }
+ *       404: { $ref: '#/components/responses/ProjectNotFound' }
  */
 router.get("/", getTasks);
 router.post("/", createTask);
@@ -91,6 +105,19 @@ router.post("/", createTask);
  *   put:
  *     summary: Mets à jour une tâche (membres uniquement)
  *     tags: [Tâches]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               title: { type: string, example: "Développer l'API REST" }
+ *               description: { type: string }
+ *               status: { type: string, enum: ["TODO", "IN_PROGRESS", "DONE", "CANCELLED"] }
+ *               priority: { type: string, enum: ["LOW", "MEDIUM", "HIGH", "URGENT"] }
+ *               dueDate: { type: string, format: "date-time" }
+ *               assigneeIds: { type: array, items: { type: string } }
  *     responses:
  *       200:
  *         description: Tâche avec ses membres assignés et ses commentaires
@@ -107,7 +134,7 @@ router.post("/", createTask);
  *                         task:
  *                           type: object
  *                           $ref: '#/components/schemas/Task'
- *       400: { $ref: '#/components/responses/InvalidAssignees' }
+ *       400: { $ref: '#/components/responses/InvalidAssigneesOrValidationFailed' }
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/ProjectOrTaskNotFound' }
