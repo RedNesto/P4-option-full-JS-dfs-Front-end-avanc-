@@ -1,6 +1,8 @@
 import prisma from "../lib/prisma.js";
 import { taskInclude } from "../utils/selects.js";
-import { sendError, sendSuccess } from "../utils/response.js";
+import { sendError, sendSuccess, sendValidationError } from "../utils/response.js";
+import { validateCreateTaskData } from "../utils/validation.js";
+import { canManageTasks, getProjectAccess, hasProjectAccess } from "../utils/permissions.js";
 
 /*
  * Toutes les routes de ce contrôleur passent par authenticateToken puis
@@ -43,16 +45,48 @@ export const getTask = async (req, res) => {
 
 /**
  * POST /projects/:id/tasks
- *
- * TODO (étudiant) :
- * - valider le corps de la requête (voir validateCreateTaskData dans utils/validation.js) ;
- * - vérifier que les utilisateurs de assigneeIds sont membres du projet (propriétaire inclus),
- *   sinon répondre 400 INVALID_ASSIGNEES ;
- * - créer la tâche ET ses assignations de manière atomique ;
- * - répondre 201 avec { task } (créateur, projet, assignations et commentaires inclus).
  */
 export const createTask = async (req, res) => {
-  notImplemented(res);
+  if (!canManageTasks(req.projectAccess)) {
+    sendError(res, "Vous n'avez pas les permissions de modifier les tâches de ce projet", "FORBIDDEN", 403);
+    return;
+  }
+
+  const creatorId = req.user.id;
+  const projectId = req.params.id;
+
+  const { title, description, status, priority, dueDate, assigneeIds } = req.body;
+  const errors = validateCreateTaskData({ title, description, status, priority, dueDate, assigneeIds });
+  if (errors.length > 0) {
+    sendValidationError(res, "Données de création de tâche invalides", errors);
+    return;
+  }
+
+  for (let assigneeId of assigneeIds) {
+    const access = await getProjectAccess(assigneeId, projectId);
+    if (!hasProjectAccess(access)) {
+      sendError(res, "Un utilisateur assigné n'est pas membre du projet", "INVALID_ASSIGNEES", 400);
+      return;
+    }
+  }
+
+  const task = await prisma.task.create({
+    data: {
+      title: title.trim(),
+      description: description?.trim(),
+      status,
+      priority,
+      dueDate,
+      projectId,
+      creatorId,
+      assignees: {
+        create: assigneeIds.map(assigneeId => ({ userId: assigneeId })),
+      }
+    },
+    include: taskInclude,
+  });
+
+  sendSuccess(res, "Tâche créée avec succès", { task }, 201);
 };
 
 /**

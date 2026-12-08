@@ -32,8 +32,33 @@ const router = Router({ mergeParams: true });
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/ProjectNotFound' }
+ *   post:
+ *     summary: Crée une nouvelle tâche (membres uniquement)
+ *     tags: [Tâches]
+ *     responses:
+ *       201:
+ *         description: Tâche avec ses membres assignés et ses commentaires
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/Success'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         task:
+ *                           type: object
+ *                           $ref: '#/components/schemas/Task'
+ *       400: { $ref: '#/components/responses/InvalidAssignees' }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       403: { $ref: '#/components/responses/Forbidden' }
+ *       404: { $ref: '#/components/responses/ProjectOrTaskNotFound' }
  */
 router.get("/", getTasks);
+router.post("/", createTask);
+
 /**
  * @openapi
  * /projects/{id}/tasks/{taskId}:
@@ -66,7 +91,6 @@ router.get("/", getTasks);
 router.get("/:taskId", getTask);
 
 // TODO (étudiant) : documenter ces routes (annotations @openapi, voir les autres fichiers de routes)
-router.post("/", createTask);
 router.put("/:taskId", updateTask);
 router.delete("/:taskId", deleteTask);
 

@@ -87,6 +87,10 @@ const options = {
             },
           },
         },
+        InvalidAssignees: errorResponse("Membres assignés invalides", {
+          message: "Un utilisateur assigné n'est pas membre du projet",
+          error: "INVALID_ASSIGNEES",
+        })
       },
       schemas: {
         User: {
